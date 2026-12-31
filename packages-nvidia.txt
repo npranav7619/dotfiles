@@ -1,0 +1,2 @@
+linux-modules-nvidia-595-generic-hwe-26.04
+nvidia-driver-595

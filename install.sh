@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Reproduce this dotfiles setup on a fresh system.
 #
-#   ./install.sh              -- install Agave Nerd Font (if missing) + stow configs
-#   ./install.sh --packages   -- also apt-get install everything in packages-ubuntu.txt,
-#                                 and (only on a detected hybrid NVIDIA + other-GPU
-#                                 system) apply the nvidia-drm modeset=0 fix below.
-#                                 Includes an NVIDIA driver + GRUB packages -- only
-#                                 pass this flag if you know that's what you want.
+#   ./install.sh                        -- install Agave Nerd Font (if missing) + stow configs
+#   ./install.sh --packages             -- also apt-get install packages-ubuntu.txt (includes
+#                                          GRUB packages), then ask whether to install the
+#                                          NVIDIA driver from packages-nvidia.txt
+#   ./install.sh --packages --nvidia    -- same, but install the NVIDIA driver without asking
+#   ./install.sh --packages --no-nvidia -- same, but skip the NVIDIA driver without asking
+#
+# When the NVIDIA driver is chosen on a detected hybrid NVIDIA + other-GPU system,
+# the nvidia-drm modeset=0 fix below is applied too.
 
 set -euo pipefail
 
@@ -44,6 +47,39 @@ install_packages() {
     echo "==> Installing packages from packages-ubuntu.txt"
     sudo apt-get update
     xargs -a "$DOTFILES_DIR/packages-ubuntu.txt" sudo apt-get install -y
+}
+
+# Succeeds if the NVIDIA packages should be installed. $1 is yes, no or ask.
+want_nvidia() {
+    case "$1" in
+        yes) return 0 ;;
+        no) return 1 ;;
+    esac
+
+    if [ ! -t 0 ]; then
+        echo "==> Not running interactively, skipping NVIDIA driver (use --nvidia to install it)"
+        return 1
+    fi
+
+    if command -v lspci >/dev/null; then
+        if lspci | grep -Ei 'vga compatible controller|3d controller|display controller' | grep -i nvidia >/dev/null; then
+            echo "==> NVIDIA GPU detected"
+        else
+            echo "==> No NVIDIA GPU detected"
+        fi
+    fi
+
+    local reply=""
+    read -r -p "==> Install the NVIDIA driver packages? [y/N] " reply || true
+    [[ "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]
+}
+
+install_nvidia_packages() {
+    if ! command -v apt-get >/dev/null; then
+        return
+    fi
+    echo "==> Installing packages from packages-nvidia.txt"
+    xargs -a "$DOTFILES_DIR/packages-nvidia.txt" sudo apt-get install -y
 }
 
 fix_hybrid_nvidia() {
@@ -100,12 +136,35 @@ stow_packages() {
     done
 }
 
+usage() {
+    echo "Usage: ./install.sh [--packages [--nvidia | --no-nvidia]]"
+}
+
 main() {
+    local packages=no nvidia=ask arg
+    for arg in "$@"; do
+        case "$arg" in
+            --packages) packages=yes ;;
+            --nvidia) nvidia=yes ;;
+            --no-nvidia) nvidia=no ;;
+            -h|--help) usage; return ;;
+            *) echo "Unknown option: $arg" >&2; usage >&2; return 1 ;;
+        esac
+    done
+    if [ "$nvidia" != ask ] && [ "$packages" = no ]; then
+        echo "--nvidia and --no-nvidia only work together with --packages" >&2
+        usage >&2
+        return 1
+    fi
+
     install_font
 
-    if [ "${1:-}" = "--packages" ]; then
+    if [ "$packages" = yes ]; then
         install_packages
-        fix_hybrid_nvidia
+        if want_nvidia "$nvidia"; then
+            install_nvidia_packages
+            fix_hybrid_nvidia
+        fi
     fi
 
     stow_packages

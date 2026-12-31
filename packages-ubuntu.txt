@@ -1,3 +1,4 @@
+amd64-microcode
 brightnessctl
 curl
 dash
@@ -45,16 +46,16 @@ libreoffice-help-en-gb
 libreoffice-help-en-us
 libreoffice-l10n-en-gb
 libreoffice-l10n-en-za
+linux-firmware
 linux-generic-hwe-24.04
-linux-modules-nvidia-595-generic-hwe-26.04
 m17n-db
 mako-notifier
+mesa-vulkan-drivers
 mythes-en-au
 mythes-en-us
 ncurses-base
 ncurses-bin
 neovim
-nvidia-driver-595
 pavucontrol
 playerctl
 ripgrep
@@ -84,4 +85,3 @@ wofi
 wpasupplicant
 xdg-desktop-portal-wlr
 xwayland
-zerotier-one

@@ -39,25 +39,32 @@ package's config into `~/.config` via `stow`. Any pre-existing real config
 files get moved to `~/.config-backup-<timestamp>/` first, so nothing is lost.
 
 To also install the full package list this setup was built against (Ubuntu,
-includes an NVIDIA driver and GRUB packages -- read `packages-ubuntu.txt`
-before running this):
+includes GRUB packages for UEFI systems -- read `packages-ubuntu.txt` before
+running this):
 
 ```sh
 ./install.sh --packages
 ```
 
-Note: `packages-ubuntu.txt` is a snapshot of this specific machine, including
-a version-pinned `nvidia-driver-595` / `linux-modules-nvidia-595-generic-hwe-26.04`.
-Exact-versioned driver packages like that eventually get dropped from Ubuntu's repos
-as newer driver branches replace them, so `--packages` on a future Ubuntu release may
-fail on those two lines specifically. If that happens, drop them from the file (or
-swap in whatever `ubuntu-drivers devices` recommends) and re-run -- everything else
-in the list is generic and not expected to go stale the same way.
+This asks whether to install the NVIDIA driver, which is listed separately in
+`packages-nvidia.txt`. The default is no, so on an AMD or Intel machine just press
+Enter. To answer up front instead:
+
+```sh
+./install.sh --packages --nvidia      # install the NVIDIA driver
+./install.sh --packages --no-nvidia   # skip it
+```
+
+Note: `packages-nvidia.txt` pins `nvidia-driver-595` /
+`linux-modules-nvidia-595-generic-hwe-26.04`. Exact-versioned driver packages like
+that eventually get dropped from Ubuntu's repos as newer driver branches replace
+them. If they fail to install, swap in whatever `ubuntu-drivers devices` recommends
+and re-run.
 
 ### Hybrid NVIDIA laptops: black screen on login
 
-On a hybrid-GPU laptop (NVIDIA + Intel/AMD), `./install.sh --packages` detects this
-via `lspci` and automatically disables `nvidia-drm`'s modeset capability
+On a hybrid-GPU laptop (NVIDIA + Intel/AMD), choosing the NVIDIA driver during
+`./install.sh --packages` also detects this via `lspci` and automatically disables `nvidia-drm`'s modeset capability
 (`/etc/modprobe.d/zzz-nvidia-drm-nomodeset.conf`). Without this, NVIDIA and the other
 GPU can race for the display/KMS role at boot -- when NVIDIA occasionally wins that
 race it can't actually drive the display, leaving a black screen that needs a hard
