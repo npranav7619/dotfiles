@@ -469,7 +469,7 @@ def reload_apps() -> None:
     # ones need a manual reload (default: ctrl+shift+F5).
     subprocess.run(["pkill", "-x", "waybar"], check=False)
     subprocess.Popen(
-        ["waybar"],
+        [str(Path(__file__).resolve().parent / "start-waybar.sh")],
         start_new_session=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

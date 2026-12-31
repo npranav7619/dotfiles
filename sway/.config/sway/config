@@ -164,5 +164,5 @@ bindsym $mod+r mode "resize"
 include /etc/sway/config.d/*
 
 # Start applications
-exec waybar
+exec ~/.config/waybar/scripts/start-waybar.sh
 exec mako
