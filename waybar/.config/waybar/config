@@ -124,7 +124,7 @@
     },
     "custom/power": {
         "format": "",
-        "tooltip-format": "Power menu: lock / logout / restart / shutdown",
+        "tooltip-format": "Power menu: lock / logout / sleep / restart / shutdown",
         "on-click": "~/.config/waybar/scripts/powermenu.sh"
     },
     "tray": {
